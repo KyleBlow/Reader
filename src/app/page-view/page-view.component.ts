@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, effect, input, signal, viewChild } from "@angular/core";
+import { Component, ElementRef, HostListener, OnDestroy, effect, input, output, signal, viewChild } from "@angular/core";
 import * as pdfjs from "pdfjs-dist";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
@@ -14,6 +14,10 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs/pdf.worker.min.mjs", docume
 export class PageViewComponent implements OnDestroy {
   /** The PDF file contents. */
   public readonly bytes = input.required<Uint8Array>();
+  /** Page to open on (clamped to the document's range). */
+  public readonly startPage = input(1);
+  /** Emits the new page number whenever the reader turns the page. */
+  public readonly pageChange = output<number>();
 
   protected readonly pageNumber = signal(1);
   protected readonly pageCount = signal(0);
@@ -56,6 +60,7 @@ export class PageViewComponent implements OnDestroy {
     const next = this.pageNumber() + delta;
     if (next < 1 || next > this.pageCount()) return;
     this.pageNumber.set(next);
+    this.pageChange.emit(next);
     void this.render();
   }
 
@@ -67,7 +72,7 @@ export class PageViewComponent implements OnDestroy {
       this.task = pdfjs.getDocument({ data: bytes.slice() });
       this.doc = await this.task.promise;
       this.pageCount.set(this.doc.numPages);
-      this.pageNumber.set(1);
+      this.pageNumber.set(Math.min(Math.max(this.startPage(), 1), this.doc.numPages));
       this.watchWidth();
       await this.render();
     } catch (err) {

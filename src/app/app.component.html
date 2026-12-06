@@ -1,5 +1,5 @@
 @if (pdfBytes(); as bytes) {
-  <app-page-view [bytes]="bytes" />
+  <app-page-view [bytes]="bytes" [startPage]="startPage()" (pageChange)="onPageChange($event)" />
 } @else {
   <main class="start">
     <h1>Reader</h1>
