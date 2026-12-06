@@ -36,6 +36,20 @@ button:disabled {
   cursor: not-allowed;
 }
 
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+.open-result {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.open-result.error {
+  color: #c0392b;
+}
+
 .status {
   margin-top: 2rem;
   font-size: 0.8rem;

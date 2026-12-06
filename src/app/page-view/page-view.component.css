@@ -1,0 +1,55 @@
+.viewer {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.stage {
+  flex: 1;
+  overflow: auto;
+  background: var(--surface);
+}
+
+canvas {
+  display: block;
+  margin: 0 auto;
+}
+
+.error {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 0.6rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+button {
+  font: inherit;
+  padding: 0.4rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.position {
+  min-width: 8rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}

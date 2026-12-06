@@ -11,7 +11,7 @@
     "dialog:allow-open",
     "fs:allow-exists",
     "fs:allow-mkdir",
-    "fs:allow-copy-file",
+    "fs:allow-write-file",
     "fs:allow-read-file",
     "fs:scope-appdata-recursive",
     "fs:deny-default",

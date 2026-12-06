@@ -1,8 +1,16 @@
-<main class="start">
-  <h1>Reader</h1>
-  <p class="tagline">A calm place to read your PDFs.</p>
+@if (pdfBytes(); as bytes) {
+  <app-page-view [bytes]="bytes" />
+} @else {
+  <main class="start">
+    <h1>Reader</h1>
+    <p class="tagline">A calm place to read your PDFs.</p>
 
-  <button type="button" disabled title="Coming in milestone 2">Open PDF…</button>
+    <button type="button" (click)="openPdf()" [disabled]="busy()">Open PDF…</button>
 
-  <p class="status">{{ coreStatus() }}</p>
-</main>
+    @if (openResult(); as result) {
+      <p class="open-result" [class.error]="result.isError" role="status">{{ result.text }}</p>
+    }
+
+    <p class="status">{{ coreStatus() }}</p>
+  </main>
+}

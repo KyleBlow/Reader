@@ -1,0 +1,15 @@
+<div class="viewer">
+  <div class="stage" #stage>
+    <canvas #canvas></canvas>
+  </div>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <nav class="controls" aria-label="Page navigation">
+    <button type="button" (click)="go(-1)" [disabled]="pageNumber() <= 1">Previous</button>
+    <span class="position">Page {{ pageNumber() }} of {{ pageCount() }}</span>
+    <button type="button" (click)="go(1)" [disabled]="pageNumber() >= pageCount()">Next</button>
+  </nav>
+</div>
