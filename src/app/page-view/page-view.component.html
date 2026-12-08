@@ -1,6 +1,22 @@
 <div class="viewer">
-  <div class="stage" #stage>
-    <canvas #canvas></canvas>
+  <div class="body">
+    <div class="stage" #stage [hidden]="mode() === 'reader'">
+      <canvas #canvas></canvas>
+    </div>
+
+    @if (mode() === "reader") {
+      <article class="reader" #reader aria-label="Page text">
+        @for (block of blocks(); track $index) {
+          @if (block.type === "heading") {
+            <h2>{{ block.text }}</h2>
+          } @else {
+            <p>{{ block.text }}</p>
+          }
+        } @empty {
+          <p class="empty">No text found on this page.</p>
+        }
+      </article>
+    }
   </div>
 
   @if (error(); as message) {
@@ -11,5 +27,6 @@
     <button type="button" (click)="go(-1)" [disabled]="pageNumber() <= 1">Previous</button>
     <span class="position">Page {{ pageNumber() }} of {{ pageCount() }}</span>
     <button type="button" (click)="go(1)" [disabled]="pageNumber() >= pageCount()">Next</button>
+    <button type="button" (click)="toggleMode()">{{ mode() === "page" ? "Reader view" : "Page view" }}</button>
   </nav>
 </div>

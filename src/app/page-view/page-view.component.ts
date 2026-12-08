@@ -1,6 +1,7 @@
 import { Component, ElementRef, HostListener, OnDestroy, effect, input, output, signal, viewChild } from "@angular/core";
 import * as pdfjs from "pdfjs-dist";
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import { type Block, extractPageBlocks } from "../extraction/page-extractor";
 
 // The worker file is copied to /pdfjs by angular.json; the CSP allows it via `worker-src 'self'`.
 pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs/pdf.worker.min.mjs", document.baseURI).href;
@@ -22,6 +23,10 @@ export class PageViewComponent implements OnDestroy {
   protected readonly pageNumber = signal(1);
   protected readonly pageCount = signal(0);
   protected readonly error = signal<string | null>(null);
+  /** Spike: "reader" shows the page's extracted text instead of the PDF page. */
+  protected readonly mode = signal<"page" | "reader">("page");
+  protected readonly blocks = signal<Block[]>([]);
+  private readonly reader = viewChild<ElementRef<HTMLElement>>("reader");
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>("canvas");
   private readonly stage = viewChild.required<ElementRef<HTMLElement>>("stage");
@@ -56,12 +61,33 @@ export class PageViewComponent implements OnDestroy {
     event.preventDefault();
   }
 
+  protected toggleMode(): void {
+    this.mode.update((mode) => (mode === "page" ? "reader" : "page"));
+    // The canvas was hidden (zero width) while in reader mode, so the resize observer redraws it.
+    void this.loadBlocks();
+  }
+
+  /** Extracts the current page's text into paragraphs for reader view. */
+  private async loadBlocks(): Promise<void> {
+    const doc = this.doc;
+    if (!doc || this.mode() !== "reader") return;
+    const pageNumber = this.pageNumber();
+    const page = await doc.getPage(pageNumber);
+    const blocks = await extractPageBlocks(page);
+    if (pageNumber !== this.pageNumber()) return; // the reader moved on while we were waiting
+    this.blocks.set(blocks);
+  }
+
   protected go(delta: number): void {
     const next = this.pageNumber() + delta;
     if (next < 1 || next > this.pageCount()) return;
     this.pageNumber.set(next);
     this.pageChange.emit(next);
+    this.stage().nativeElement.scrollTop = 0;
+    const reader = this.reader()?.nativeElement;
+    if (reader) reader.scrollTop = 0;
     void this.render();
+    void this.loadBlocks();
   }
 
   private async load(bytes: Uint8Array): Promise<void> {
